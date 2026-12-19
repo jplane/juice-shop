@@ -1,0 +1,32 @@
+name: Factory security automatic intake
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "19 4 * * *"
+
+permissions:
+  actions: write
+  contents: read
+  issues: read
+  security-events: read
+  vulnerability-alerts: read
+
+concurrency:
+  group: factory-security-automatic-intake
+  cancel-in-progress: false
+
+jobs:
+  select-and-dispatch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out the triggering default-branch revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Select and dispatch at most one alert
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: /usr/bin/python3 .github/factory/continuously-green/auto_intake.py

@@ -1,0 +1,242 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/factory-work-item.schema.json",
+  "title": "Factory work item",
+  "description": "Portable state shared by scenario agents, GitHub work records, and read-only dashboards. Never store secrets or raw finding payloads.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "correlationId",
+    "scenario",
+    "kind",
+    "title",
+    "source",
+    "stage",
+    "state",
+    "createdAt",
+    "updatedAt",
+    "scope",
+    "acceptanceCriteria",
+    "evidenceIds"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0"
+    },
+    "correlationId": {
+      "type": "string",
+      "pattern": "^fc\\.(continuously-green|continuous-modernization)\\.(code-scanning-alert|dependabot-alert|dependency-upgrade|framework-upgrade|runtime-upgrade|ci-regression|manual|incident-reference|runtime-signal)\\.[a-f0-9]{12}$"
+    },
+    "scenario": {
+      "enum": [
+        "continuously-green",
+        "continuous-modernization"
+      ]
+    },
+    "kind": {
+      "enum": [
+        "code-scanning-alert",
+        "dependabot-alert",
+        "dependency-upgrade",
+        "framework-upgrade",
+        "runtime-upgrade",
+        "ci-regression",
+        "manual",
+        "incident-reference",
+        "runtime-signal"
+      ]
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 180
+    },
+    "owner": {
+      "type": ["string", "null"]
+    },
+    "priority": {
+      "enum": ["urgent", "high", "normal", "low", "unassigned"]
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "locator", "observedAt"],
+      "properties": {
+        "kind": {
+          "enum": [
+            "code-scanning-alert",
+            "dependabot-alert",
+            "dependency-upgrade",
+            "framework-upgrade",
+            "runtime-upgrade",
+            "ci-regression",
+            "manual",
+            "incident-reference",
+            "runtime-signal"
+          ]
+        },
+        "locator": {
+          "type": "string",
+          "minLength": 1,
+          "description": "URL or repository-relative path; for a sensitive incident use only an approved incident-system reference."
+        },
+        "observedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "stage": {
+      "enum": [
+        "triage",
+        "queue",
+        "design",
+        "build",
+        "test",
+        "verify",
+        "docs",
+        "evidence",
+        "validate",
+        "merge",
+        "deploy",
+        "monitor",
+        "learn",
+        "feedback"
+      ]
+    },
+    "state": {
+      "enum": [
+        "proposed",
+        "queued",
+        "in-progress",
+        "blocked",
+        "review-required",
+        "approved",
+        "merged",
+        "deployed",
+        "monitored",
+        "done",
+        "deferred",
+        "cancelled",
+        "unknown"
+      ]
+    },
+    "blockingReason": {
+      "type": ["string", "null"],
+      "maxLength": 1000
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["repository", "includePaths", "excludePaths"],
+      "properties": {
+        "repository": {
+          "type": "string",
+          "pattern": "^[^/]+/[^/]+$"
+        },
+        "includePaths": {
+          "type": "array",
+          "maxItems": 20,
+          "uniqueItems": true,
+          "items": {"type": "string", "minLength": 1}
+        },
+        "excludePaths": {
+          "type": "array",
+          "maxItems": 20,
+          "uniqueItems": true,
+          "items": {"type": "string", "minLength": 1}
+        }
+      }
+    },
+    "acceptanceCriteria": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 10,
+      "items": {"type": "string", "minLength": 1, "maxLength": 500}
+    },
+    "decision": {
+      "type": ["string", "null"],
+      "maxLength": 1500
+    },
+    "approvals": {
+      "type": "array",
+      "maxItems": 10,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["action", "target", "status"],
+        "properties": {
+          "action": {"type": "string", "minLength": 1},
+          "target": {"type": "string", "minLength": 1},
+          "status": {"enum": ["requested", "approved", "denied", "expired"]},
+          "approvedBy": {"type": ["string", "null"]},
+          "evidenceId": {
+            "type": ["string", "null"],
+            "pattern": "^fe-[a-zA-Z0-9][a-zA-Z0-9._-]{0,95}$"
+          }
+        }
+      }
+    },
+    "links": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "issue": {"type": ["string", "null"], "format": "uri"},
+        "pullRequests": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {"type": "string", "format": "uri"}
+        },
+        "workflowRuns": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {"type": "string", "format": "uri"}
+        }
+      }
+    },
+    "evidenceIds": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^fe-[a-zA-Z0-9][a-zA-Z0-9._-]{0,95}$"
+      }
+    },
+    "runtimeSignal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["signalId", "sourceSystem", "originalProvenance"],
+      "properties": {
+        "signalId": {
+          "type": "string",
+          "pattern": "^rs-[a-f0-9]{16}$"
+        },
+        "sourceSystem": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{0,39}$"
+        },
+        "originalProvenance": {
+          "const": "unverified"
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {"kind": {"const": "runtime-signal"}},
+        "required": ["kind"]
+      },
+      "then": {"required": ["runtimeSignal"]}
+    }
+  ]
+}
