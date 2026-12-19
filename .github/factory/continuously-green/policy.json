@@ -3,7 +3,7 @@
   "approvers": [],
   "factoryBotLogins": [],
   "automaticIntakeEnabled": false,
-  "fullAlertResponseModelProcessingApproved": false,
+  "fullAlertResponseModelProcessingApproved": true,
   "automaticTriageSourcesReviewed": false,
   "enabledAlertKinds": []
 }
