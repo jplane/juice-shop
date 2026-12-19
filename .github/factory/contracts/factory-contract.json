@@ -1,0 +1,131 @@
+{
+  "contractVersion": "1.0",
+  "scenarioIds": [
+    "continuously-green",
+    "continuous-modernization"
+  ],
+  "sourceKinds": [
+    "code-scanning-alert",
+    "dependabot-alert",
+    "dependency-upgrade",
+    "framework-upgrade",
+    "runtime-upgrade",
+    "ci-regression",
+    "manual",
+    "incident-reference",
+    "runtime-signal"
+  ],
+  "workKinds": [
+    "code-scanning-alert",
+    "dependabot-alert",
+    "dependency-upgrade",
+    "framework-upgrade",
+    "runtime-upgrade",
+    "ci-regression",
+    "manual",
+    "incident-reference",
+    "runtime-signal"
+  ],
+  "stages": [
+    "triage",
+    "queue",
+    "design",
+    "build",
+    "test",
+    "verify",
+    "docs",
+    "evidence",
+    "validate",
+    "merge",
+    "deploy",
+    "monitor",
+    "learn",
+    "feedback"
+  ],
+  "states": [
+    "proposed",
+    "queued",
+    "in-progress",
+    "blocked",
+    "review-required",
+    "approved",
+    "merged",
+    "deployed",
+    "monitored",
+    "done",
+    "deferred",
+    "cancelled",
+    "unknown"
+  ],
+  "labelContract": {
+    "managed": "factory:managed",
+    "scenarioPrefix": "factory:scenario:",
+    "stagePrefix": "factory:stage:",
+    "statePrefix": "factory:state:",
+    "kindPrefix": "factory:kind:",
+    "exactlyOneOfEach": [
+      "managed",
+      "scenario",
+      "stage",
+      "state",
+      "kind"
+    ]
+  },
+  "stateTransitions": {
+    "proposed": ["queued", "blocked", "deferred", "cancelled", "unknown"],
+    "queued": ["in-progress", "blocked", "deferred", "cancelled", "unknown"],
+    "in-progress": ["blocked", "review-required", "deferred", "cancelled", "unknown"],
+    "blocked": ["queued", "in-progress", "deferred", "cancelled", "unknown"],
+    "review-required": ["approved", "in-progress", "blocked", "deferred", "cancelled", "unknown"],
+    "approved": ["merged", "in-progress", "blocked", "cancelled", "unknown"],
+    "merged": ["deployed", "monitored", "done", "blocked", "unknown"],
+    "deployed": ["monitored", "blocked", "unknown"],
+    "monitored": ["done", "blocked", "deferred", "unknown"],
+    "done": [],
+    "deferred": [],
+    "cancelled": [],
+    "unknown": ["proposed", "queued", "in-progress", "blocked", "review-required", "approved", "merged", "deployed", "monitored", "done", "deferred", "cancelled"]
+  },
+  "bounds": {
+    "auditOpenManagedIssuesPerRun": 20,
+    "workItemsPerAgentRun": 1,
+    "pathsPerWorkItem": 20,
+    "maxTurnsPerAgentRun": 20,
+    "maxAiCreditsPerRun": 250,
+    "automaticWriteRetries": 0,
+    "defaultAgentPermissions": "read-only",
+    "defaultWorkflowTrigger": "workflow_dispatch",
+    "defaultSafeOutputs": ["noop"],
+    "defaultDeployment": false,
+    "defaultAutoMerge": false
+  },
+  "correlation": {
+    "format": "fc.<scenario>.<source-kind>.<12-lowercase-hex>",
+    "digest": "first 12 lowercase hex characters of SHA-256",
+    "input": "NUL-delimited UTF-8 tuple: lowercase(host/repository), scenario, source-kind, NFKC-normalized trimmed stable source key",
+    "sourceKeyPolicy": "stable, non-secret identifier only; the raw key is not stored in the work item"
+  },
+  "deploymentReflection": {
+    "schemaVersion": "1.0",
+    "recordType": "factory-deployment-reflection",
+    "recordMarker": "factory:reflection",
+    "identityFormat": "fr-<16-lowercase-hex>",
+    "identityInput": "NUL-delimited UTF-8 tuple: lowercase(host/repository), NFKC-normalized trimmed environment, NFKC-normalized trimmed stable deployment ID",
+    "humanPolicy": "human-review-required",
+    "deduplication": "best-effort reconciliation by stable deployment identity; remote issue writes are non-atomic"
+  },
+  "runtimeSignal": {
+    "schemaVersion": "1.0",
+    "kind": "runtime-signal",
+    "repositoryDispatchEventType": "factory.runtime-signal.v1",
+    "humanPolicy": "human-review-required",
+    "originPolicy": "authenticated GitHub actor identifies the dispatch submitter only; original monitoring provenance is unverified",
+    "deduplication": "best-effort by stable source event identity; do not claim exactly-once processing",
+    "limits": {
+      "titleCharacters": 160,
+      "summaryCharacters": 500,
+      "evidenceReferences": 10,
+      "maximumAgeSeconds": 86400
+    }
+  }
+}

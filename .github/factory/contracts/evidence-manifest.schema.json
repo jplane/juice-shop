@@ -1,0 +1,189 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/factory-evidence-manifest.schema.json",
+  "title": "Factory evidence manifest",
+  "description": "Observed evidence linked to one factory work item. Planned/unavailable checks must not be reported as pass.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "evidenceId",
+    "correlationId",
+    "workItemUrl",
+    "kind",
+    "result",
+    "observedAt",
+    "source"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0"
+    },
+    "evidenceId": {
+      "type": "string",
+      "pattern": "^fe-[a-zA-Z0-9][a-zA-Z0-9._-]{0,95}$"
+    },
+    "correlationId": {
+      "type": "string",
+      "pattern": "^fc\\.(continuously-green|continuous-modernization)\\.(code-scanning-alert|dependabot-alert|dependency-upgrade|framework-upgrade|runtime-upgrade|ci-regression|manual|incident-reference|runtime-signal)\\.[a-f0-9]{12}$"
+    },
+    "workItemUrl": {
+      "type": "string",
+      "format": "uri"
+    },
+    "kind": {
+      "enum": [
+        "test",
+        "code-scan",
+        "dependency-scan",
+        "review",
+        "approval",
+        "workflow-run",
+        "deployment",
+        "monitoring",
+        "other",
+        "runtime-signal"
+      ]
+    },
+    "result": {
+      "enum": ["pass", "fail", "blocked", "unknown", "not-run"]
+    },
+    "observedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "summary": {
+      "type": "string",
+      "maxLength": 1000
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "locator"],
+      "properties": {
+        "kind": {
+          "enum": [
+            "repository-file",
+            "pull-request",
+            "workflow-run",
+            "test-result",
+            "scan",
+            "approval",
+            "deployment",
+            "monitoring",
+            "other",
+            "runtime-signal"
+          ]
+        },
+        "locator": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Canonical URL or repository-relative path. Never point to raw secrets or unapproved private incident payloads."
+        }
+      }
+    },
+    "subject": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "repository": {"type": "string", "pattern": "^[^/]+/[^/]+$"},
+        "ref": {"type": "string"},
+        "commitSha": {"type": "string", "pattern": "^[a-f0-9]{7,64}$"}
+      }
+    },
+    "run": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["runId", "attempt"],
+      "properties": {
+        "runId": {
+          "type": "string",
+          "pattern": "^[0-9]+$"
+        },
+        "attempt": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "workflow": {"type": "string"}
+      }
+    },
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["artifactId", "name"],
+      "properties": {
+        "artifactId": {
+          "type": "string",
+          "pattern": "^[0-9]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "digest": {
+          "type": ["string", "null"],
+          "pattern": "^(sha256:)?[a-fA-F0-9]{64}$"
+        },
+        "expiresAt": {
+          "type": ["string", "null"],
+          "format": "date-time"
+        }
+      }
+    },
+    "approval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["action", "target", "status"],
+      "properties": {
+        "action": {"type": "string", "minLength": 1},
+        "target": {"type": "string", "minLength": 1},
+        "status": {
+          "enum": ["requested", "approved", "denied", "expired"]
+        },
+        "approvedBy": {"type": ["string", "null"]},
+        "evidenceUrl": {"type": ["string", "null"], "format": "uri"}
+      }
+    },
+    "signal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["signalId", "sourceSystem", "originalProvenance"],
+      "properties": {
+        "signalId": {
+          "type": "string",
+          "pattern": "^rs-[a-f0-9]{16}$"
+        },
+        "sourceSystem": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{0,39}$"
+        },
+        "originalProvenance": {
+          "const": "unverified"
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {"kind": {"const": "workflow-run"}},
+        "required": ["kind"]
+      },
+      "then": {"required": ["run"]}
+    },
+    {
+      "if": {
+        "properties": {"kind": {"const": "approval"}},
+        "required": ["kind"]
+      },
+      "then": {"required": ["approval"]}
+    },
+    {
+      "if": {
+        "properties": {"kind": {"const": "runtime-signal"}},
+        "required": ["kind"]
+      },
+      "then": {"required": ["signal"]}
+    }
+  ]
+}
